@@ -74,11 +74,12 @@ def genMMFG(filename,w,x,y,desc,cityNearBy = "", date ="", location = ""):
     # Fügen Sie hier weitere Elemente hinzu, falls erforderlich...
     
     
+    outpath = "output/"
     
     
     # XML-Datei schreiben
     tree = ET.ElementTree(root)
-    with open(filename + ".mmfg", "wb") as file:
+    with open(outpath + filename + ".mmfg", "wb") as file:
         tree.write(file, encoding="utf-8", xml_declaration=True)
     
     print("XML-Datei erfolgreich erstellt.")
@@ -90,7 +91,7 @@ def genMMFG(filename,w,x,y,desc,cityNearBy = "", date ="", location = ""):
 import pandas as pd
 
 
-df = pd.read_excel('input/filtered_log.xlsx', sheet_name='Tabelle1')
+df = pd.read_excel('output/filtered_log.xlsx', sheet_name='Tabelle1')
 for index, row in df.iterrows():
     w = str(row['Information'])#.split(sep=',')
     # split row['Bild'] at /

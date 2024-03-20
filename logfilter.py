@@ -19,17 +19,17 @@ basepath = '/Users/breucking/Library/CloudStorage/OneDrive-Persönlich/@Fernuni
 # Usage example
 #log_file_path = '/Users/breucking/Library/CloudStorage/OneDrive-Persönlich/@Fernuni/Dissertation/Experimente/MVR Prototyp/v3/odh_logs_2024-01-20 13.33.03.204.txt'
 
-#log_file_path = basepath + '/recording1/odh_logs_2024-01-24 20.17.34.569.txt'
-#csv_file = basepath + '/recording1_processed/hr_data.csv'
-#videofile = "com.DefaultCompany.MyProject-20240124-211620.mp4"
+log_file_path = basepath + '/recording1/odh_logs_2024-01-24 20.17.34.569.txt'
+csv_file = basepath + '/recording1_processed/hr_data.csv'
+videofile = "com.DefaultCompany.MyProject-20240124-211620.mp4"
 
 #log_file_path = basepath + '/recording2/odh_logs_2024-01-24 20.29.19.907.txt'
 #csv_file = basepath + '/recording2_processed/hr_data.csv'
 #videofile = "com.DefaultCompany.MyProject-20240124-212656.mp4"
 
-log_file_path = basepath + '/recording3/odh_logs_2024-01-24 20.39.22.120.txt'
-csv_file = basepath + '/recording3_processed/hr_data.csv'
-videofile = "com.DefaultCompany.MyProject-20240124-213607.mp4"
+#log_file_path = basepath + '/recording3/odh_logs_2024-01-24 20.39.22.120.txt'
+#csv_file = basepath + '/recording3_processed/hr_data.csv'
+#videofile = "com.DefaultCompany.MyProject-20240124-213607.mp4"
 
 
 
@@ -59,13 +59,15 @@ for line in filtered_lines:
         #strip the last character from the gesture value (it's a colon)
 
         gesture_value = columns[7][:-1]
-        tags.append(gesture_name)
-        tags.append(gesture_value)
-        tags.append(gesture_name + "_" + gesture_value)
+        tags.append(gesture_name.lower())
+        tags.append(gesture_value.lower())
+        tags.append((gesture_name + "_" + gesture_value).lower())
+        
+
     if action in line:
         columns = line.split()
         timestamp = columns[0]
-        tags.append("button")
+        tags.append("right_trigger_pressed")
     if multiplayer in line:
         columns = line.split()
         timestamp = columns[0]
@@ -101,7 +103,7 @@ csv_items.append([videofile, tags_string, 0, 0, ""])
 
 
 #print csv file with csv_items
-with open('filtered_log.csv', 'w') as file:
+with open('output/filtered_log.csv', 'w') as file:
     writer = csv.writer(file)
     #Bild	Information	x-Koordinate	y-Koordinate	Beschreibung
     writer.writerow(["Bild","Information","x-Koordinate","y-Koordinate","Beschreibung"])
@@ -137,5 +139,5 @@ with open('filtered_log.csv', 'w') as file:
 df = pd.DataFrame(csv_items, columns=["Bild","Information","x-Koordinate","y-Koordinate","Beschreibung"])
 
 # Speichern Sie den DataFrame als .xlsx Datei
-df.to_excel("filtered_log.xlsx", index=False, sheet_name="Tabelle1")
+df.to_excel("output/filtered_log.xlsx", index=False, sheet_name="Tabelle1")
   
