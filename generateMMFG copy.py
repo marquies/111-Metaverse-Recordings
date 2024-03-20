@@ -88,18 +88,9 @@ def genMMFG(filename,w,x,y,desc,cityNearBy = "", date ="", location = ""):
 
 #open an Excel file and read the words from there
 import pandas as pd
-#df = pd.read_excel('~/tmp/kleditz-daten.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/tmp/GMAF_Dateien/ImagesKeywords.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/tmp/Testdaten_GMAF/hitschmann.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/tmp/videos_chess/keywords_chess.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/tmp/widura/PicturesGmaf.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/Downloads/Bilder/bilder_MIR_Prochazka_1.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/Downloads/Bilder/bilder_MIR_Prochazka_1.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/Downloads/weiter Bilder/bilder_MIR_Prochazka_1.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/tmp/Datensatz_Bauvorhaben/Datensatz_Bauvorhaben.xlsx', sheet_name='Tabelle1')
-#df = pd.read_excel('~/Downloads/Assets/Datensatz_Museum.xlsx', sheet_name='Tabelle1')
 
-df = pd.read_excel('../filtered_log.xlsx', sheet_name='Tabelle1')
+
+df = pd.read_excel('input/filtered_log.xlsx', sheet_name='Tabelle1')
 for index, row in df.iterrows():
     w = str(row['Information'])#.split(sep=',')
     # split row['Bild'] at /
