@@ -1,4 +1,6 @@
 import xml.etree.ElementTree as ET
+import os
+import fnmatch
 
 def genMMFG(filename,w,x,y,desc,cityNearBy = "", date ="", location = ""):
     #words = ["tier", "hund", "australian", "shepherd", "winter", "schnee", "braun", "weiss", "wald", "natur", "outdoor", "portrait", "huetehund"]
@@ -90,44 +92,48 @@ def genMMFG(filename,w,x,y,desc,cityNearBy = "", date ="", location = ""):
 #open an Excel file and read the words from there
 import pandas as pd
 
+#for each xlsx in the folder output
+output_folder = "output/"
+for file in os.scandir(output_folder):
+    # Wenn die Datei eine xlsx-Datei ist
+    if fnmatch.fnmatch(file.name, '*.xlsx'):
+        df = pd.read_excel(file.path, sheet_name='Tabelle1')
+        for index, row in df.iterrows():
+            w = str(row['Information'])#.split(sep=',')
+            # split row['Bild'] at /
+            f = str(row['Bild']).split (sep='/')
+            filename = f[len(f)-1]
+            x = str(row['x-Koordinate'])
+            y = str(row['y-Koordinate'])
+            desc = str(row['Beschreibung'])
+            if y == "nan":
+                y = "0"
+            if x == "nan":
+                x = "0"
+            if desc == "nan":
+                desc = ""
 
-df = pd.read_excel('output/filtered_log.xlsx', sheet_name='Tabelle1')
-for index, row in df.iterrows():
-    w = str(row['Information'])#.split(sep=',')
-    # split row['Bild'] at /
-    f = str(row['Bild']).split (sep='/')
-    filename = f[len(f)-1]
-    x = str(row['x-Koordinate'])
-    y = str(row['y-Koordinate'])
-    desc = str(row['Beschreibung'])
-    if y == "nan":
-        y = "0"
-    if x == "nan":
-        x = "0"
-    if desc == "nan":
-        desc = ""
+            cityNearBy = ""
+            date = ""
+            location = ""
 
-    cityNearBy = ""
-    date = ""
-    location = ""
-
-    # test if row has keys cityNearBy, date, location
-    if 'cityNearBy' in row.keys():
-        cityNearBy = row['cityNearBy']
-    if 'date'in row.keys():
-        date = row['date']
-    if 'location'in row.keys():
-        location = row['location']
+            # test if row has keys cityNearBy, date, location
+            if 'cityNearBy' in row.keys():
+                cityNearBy = row['cityNearBy']
+            if 'date'in row.keys():
+                date = row['date']
+            if 'location'in row.keys():
+                location = row['location']
 
 
 
-    
-    
-    print(w)
-    print(filename)
-    print(x)
-    print(y)
-    genMMFG(filename,w,x,y,desc, cityNearBy, date, location)
+
+
+            print(w)
+            print(filename)
+            print(x)
+            print(y)
+            genMMFG(filename,w,x,y,desc, cityNearBy, date, location)
 
 
 

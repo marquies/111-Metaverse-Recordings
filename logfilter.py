@@ -1,7 +1,8 @@
 import csv
-#import xlwt
+import os
 from tempfile import TemporaryFile
 import pandas as pd
+import fnmatch
 
 def filter_log_file(file_path, filter_word, column_index):
     filtered_lines = []
@@ -14,14 +15,109 @@ def filter_log_file(file_path, filter_word, column_index):
 
     return filtered_lines
 
-basepath = '/Users/breucking/Library/CloudStorage/OneDrive-Persönlich/@Fernuni/Dissertation/Experimente/MVR Prototyp/v4'
+
+gesture = "Gesture:" #"[Gesture]"
+action = "Right Trigger Pressed" #"[Trigger]"
+multiplayer = "OnNetworkSpawn"
+
+basepath = '/Users/breucking/Library/CloudStorage/OneDrive-Persönlich/@Fernuni/Dissertation/Experimente/MVR Prototyp/v5'
+
+#foreach folder in basepath, get the txt, csv and mp4 files
+def extract_hr(csv_file, tags):
+    df = pd.read_csv(csv_file, sep=',')
+
+    if any((0 <= value < 60) for value in df['record.heart_rate[bpm]']):
+        tags.append('low_heart_rate')
+    if any((60 <= value < 100) for value in df['record.heart_rate[bpm]']):
+        tags.append('normal_heart_rate')
+    if any((100 <= value < 200) for value in df['record.heart_rate[bpm]']):
+        tags.append('high_heart_rate')
+    if any((200 <= value < 300) for value in df['record.heart_rate[bpm]']):
+        tags.append('very_high_heart_rate')
+
+def extract_tags(gesture, action, multiplayer, filtered_lines, tags):
+    for line in filtered_lines:
+        if gesture in line:
+            columns = line.split()
+            timestamp = columns[0]
+            gesture_name = columns[7][:-1]
+                #strip the last character from the gesture value (it's a colon)
+
+            gesture_value = columns[8][:-1]
+                #tags.append(gesture_name.lower())
+                #tags.append(gesture_value.lower())
+            tags.append((gesture_name + "_" + gesture_value).lower())
+
+
+        if action in line:
+            columns = line.split()
+            timestamp = columns[0]
+            tags.append("right_trigger_pressed")
+        if multiplayer in line:
+            columns = line.split()
+            timestamp = columns[0]
+            tags.append("player_joined")
+
+for entry in os.scandir(basepath):
+    if entry.is_dir():
+        # in entry find the txt file
+        for file in os.scandir(entry.path):
+            # Wenn die Datei eine txt- oder mp4-Datei ist
+            if fnmatch.fnmatch(file.name, '*.txt'):
+                log_file_path = file.path
+            if fnmatch.fnmatch(file.name, '*.mp4'):
+                #print(file.path)
+                videofile = file.path
+            if fnmatch.fnmatch(file.name, '*data.csv'):
+                #print(file.path)
+                csv_file = file.path
+
+
+        #log_file_path = basepath + entry + '/recording1/odh_logs_2024-01-24 20.17.34.569.txt'
+        #csv_file = basepath + entry +  '/recording1_processed/hr_data.csv'
+        #videofile = basepath + entry + "com.DefaultCompany.MyProject-20240124-211620.mp4"
+
+        filtered_lines = filter_log_file(log_file_path, 'Unity', 4)  # Column index is 4 because it's 0-based
+        csv_items = []
+        tags = []
+
+        extract_tags(gesture, action, multiplayer, filtered_lines, tags)
+
+        extract_hr(csv_file, tags)
+
+
+        #tags as comma separated string
+        tags_string = ""
+        for tag in tags:
+            tags_string += tag + ","
+        tags_string = tags_string[:-1]
+
+
+        csv_items.append([videofile, tags_string, 0, 0, ""])
+
+        #get folder name from entry
+        f = entry.path.split (sep='/') 
+        foldername = f[len(f)-1]
+        
+        #print csv file with csv_items
+        with open('output/filtered_log-'+foldername+'.csv', 'w') as file:
+            writer = csv.writer(file)
+            #Bild	Information	x-Koordinate	y-Koordinate	Beschreibung
+            writer.writerow(["Bild","Information","x-Koordinate","y-Koordinate","Beschreibung"])
+            writer.writerows(csv_items)
+
+        # Erstellen Sie einen DataFrame aus Ihren csv_item
+        df = pd.DataFrame(csv_items, columns=["Bild","Information","x-Koordinate","y-Koordinate","Beschreibung"])
+        # Speichern Sie den DataFrame als .xlsx Datei
+        df.to_excel("output/filtered_log-"+foldername+".xlsx", index=False, sheet_name="Tabelle1")
+  
 
 # Usage example
 #log_file_path = '/Users/breucking/Library/CloudStorage/OneDrive-Persönlich/@Fernuni/Dissertation/Experimente/MVR Prototyp/v3/odh_logs_2024-01-20 13.33.03.204.txt'
 
-log_file_path = basepath + '/recording1/odh_logs_2024-01-24 20.17.34.569.txt'
-csv_file = basepath + '/recording1_processed/hr_data.csv'
-videofile = "com.DefaultCompany.MyProject-20240124-211620.mp4"
+#log_file_path = basepath + '/recording1/odh_logs_2024-01-24 20.17.34.569.txt'
+#csv_file = basepath + '/recording1_processed/hr_data.csv'
+#videofile = "com.DefaultCompany.MyProject-20240124-211620.mp4"
 
 #log_file_path = basepath + '/recording2/odh_logs_2024-01-24 20.29.19.907.txt'
 #csv_file = basepath + '/recording2_processed/hr_data.csv'
@@ -32,6 +128,7 @@ videofile = "com.DefaultCompany.MyProject-20240124-211620.mp4"
 #videofile = "com.DefaultCompany.MyProject-20240124-213607.mp4"
 
 
+exit()
 
 
 filtered_lines = filter_log_file(log_file_path, 'Unity', 4)  # Column index is 4 because it's 0-based
@@ -41,9 +138,6 @@ filtered_lines = filter_log_file(log_file_path, 'Unity', 4)  # Column index is 4
 #    for line in filtered_lines:
 #        file.write(line)
 
-gesture = "Gesture:" #"[Gesture]"
-action = "Right Trigger Pressed" #"[Trigger]"
-multiplayer = "OnNetworkSpawn"
 
 
 csv_items = []
@@ -59,8 +153,8 @@ for line in filtered_lines:
         #strip the last character from the gesture value (it's a colon)
 
         gesture_value = columns[7][:-1]
-        tags.append(gesture_name.lower())
-        tags.append(gesture_value.lower())
+        #tags.append(gesture_name.lower())
+        #tags.append(gesture_value.lower())
         tags.append((gesture_name + "_" + gesture_value).lower())
         
 
