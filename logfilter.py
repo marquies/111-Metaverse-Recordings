@@ -17,10 +17,12 @@ def filter_log_file(file_path, filter_word, column_index):
 
 
 gesture = "Gesture:" #"[Gesture]"
-action = "Right Trigger Pressed" #"[Trigger]"
+action_rt = "Right Trigger Pressed" #"[Trigger]"
+action_lt = "Left Trigger Pressed" #"[Trigger]"
 multiplayer = "OnNetworkSpawn"
 
-basepath = '/Users/breucking/Library/CloudStorage/OneDrive-Persönlich/@Fernuni/Dissertation/Experimente/MVR Prototyp/v5'
+#basepath = '/Users/breucking/Library/CloudStorage/OneDrive-Persönlich/@Fernuni/Dissertation/Experimente/MVR Prototyp/v5'
+basepath = '/Volumes/Storage/Diss-Dataset/v5'
 
 #foreach folder in basepath, get the txt, csv and mp4 files
 def extract_hr(csv_file, tags):
@@ -35,7 +37,7 @@ def extract_hr(csv_file, tags):
     if any((200 <= value < 300) for value in df['record.heart_rate[bpm]']):
         tags.append('very_high_heart_rate')
 
-def extract_tags(gesture, action, multiplayer, filtered_lines, tags):
+def extract_tags(filtered_lines):
     for line in filtered_lines:
         if gesture in line:
             columns = line.split()
@@ -49,17 +51,25 @@ def extract_tags(gesture, action, multiplayer, filtered_lines, tags):
             tags.append((gesture_name + "_" + gesture_value).lower())
 
 
-        if action in line:
+        if action_rt in line:
             columns = line.split()
             timestamp = columns[0]
             tags.append("right_trigger_pressed")
+        if action_lt in line:
+            columns = line.split()
+            timestamp = columns[0]
+            tags.append("left_trigger_pressed")
         if multiplayer in line:
             columns = line.split()
             timestamp = columns[0]
-            tags.append("player_joined")
+            #tags.append("player_joined")
+            tags.append("avatar")
 
 for entry in os.scandir(basepath):
     if entry.is_dir():
+        log_file_path = ""
+        csv_file = ""
+        videofile = ""
         # in entry find the txt file
         for file in os.scandir(entry.path):
             # Wenn die Datei eine txt- oder mp4-Datei ist
@@ -76,12 +86,15 @@ for entry in os.scandir(basepath):
         #log_file_path = basepath + entry + '/recording1/odh_logs_2024-01-24 20.17.34.569.txt'
         #csv_file = basepath + entry +  '/recording1_processed/hr_data.csv'
         #videofile = basepath + entry + "com.DefaultCompany.MyProject-20240124-211620.mp4"
-
-        filtered_lines = filter_log_file(log_file_path, 'Unity', 4)  # Column index is 4 because it's 0-based
+        if (log_file_path != ""):
+            filtered_lines = filter_log_file(log_file_path, 'Unity', 4)  # Column index is 4 because it's 0-based
+        else:
+            print("Directory does not contain a log file: " + entry.path)
+            filtered_lines = []
         csv_items = []
         tags = []
 
-        extract_tags(gesture, action, multiplayer, filtered_lines, tags)
+        extract_tags(filtered_lines)
 
         extract_hr(csv_file, tags)
 
@@ -101,6 +114,12 @@ for entry in os.scandir(basepath):
         
         #print csv file with csv_items
         with open('output/filtered_log-'+foldername+'.csv', 'w') as file:
+            writer = csv.writer(file)
+            #Bild	Information	x-Koordinate	y-Koordinate	Beschreibung
+            writer.writerow(["Bild","Information","x-Koordinate","y-Koordinate","Beschreibung"])
+            writer.writerows(csv_items)
+
+        with open('output/filtered_log-'+videofile.split("/")[-1] +'.csv', 'w') as file:
             writer = csv.writer(file)
             #Bild	Information	x-Koordinate	y-Koordinate	Beschreibung
             writer.writerow(["Bild","Information","x-Koordinate","y-Koordinate","Beschreibung"])
