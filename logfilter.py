@@ -64,6 +64,7 @@ def extract_tags(filtered_lines):
             timestamp = columns[0]
             #tags.append("player_joined")
             tags.append("avatar")
+        
 
 for entry in os.scandir(basepath):
     if entry.is_dir():
